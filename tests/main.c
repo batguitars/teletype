@@ -1,7 +1,9 @@
 #include <stdint.h>
 
+#include "device_config_tests.h"
 #include "drum_helpers_tests.h"
 #include "greatest/greatest.h"
+#include "keyboard_layout_tests.h"
 #include "match_token_tests.h"
 #include "op_mod_tests.h"
 #include "parser_tests.h"
@@ -43,6 +45,15 @@ bool tele_get_input_state(uint8_t n) {
     return false;
 }
 void device_flip() {}
+static int16_t device_settings[DEVICE_SAVER_MINUTES + 1];
+bool device_setting_saved;
+int16_t device_setting_get(device_setting_t setting) {
+    return device_settings[setting];
+}
+void device_setting_set(device_setting_t setting, int16_t value, bool save) {
+    device_settings[setting] = value;
+    device_setting_saved = save;
+}
 void set_live_submode(uint8_t submode) {}
 void select_dash_screen(uint8_t screen) {}
 void print_dashboard_value(uint8_t index, int16_t value) {}
@@ -64,6 +75,8 @@ int main(int argc, char **argv) {
     RUN_SUITE(process_suite);
     RUN_SUITE(turtle_suite);
     RUN_SUITE(drum_helpers_suite);
+    RUN_SUITE(device_config_suite);
+    RUN_SUITE(keyboard_layout_suite);
     RUN_SUITE(serialize_scene_suite);
 
     GREATEST_MAIN_END();

@@ -31,10 +31,8 @@ typedef enum {
     M_HELP
 } tele_mode_t;
 
-// device config
-typedef struct {
-    uint8_t flip;
-} device_config_t;
+// the current keyboard_layout_t
+uint8_t get_keyboard_layout(void);
 
 void set_mode(tele_mode_t mode);
 void set_last_mode(void);

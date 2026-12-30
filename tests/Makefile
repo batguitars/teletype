@@ -6,8 +6,11 @@ tests: main.o \
 	match_token_tests.o op_mod_tests.o \
 	parser_tests.o process_tests.o \
 	turtle_tests.o \
+	device_config_tests.o \
 	drum_helpers_tests.o \
+	keyboard_layout_tests.o \
 	serialize_scene_tests.o \
+	../src/device_config.o ../src/keyboard_layout.o \
 	../src/teletype.o ../src/command.o ../src/helpers.o ../src/drum_helpers.o \
 	../src/every.o ../src/match_token.o ../src/scanner.o \
 	../src/state.o ../src/table.o ../src/turtle.o ../src/chaos.o \

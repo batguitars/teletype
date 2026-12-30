@@ -5,6 +5,7 @@
 // this
 #include "globals.h"
 #include "keyboard_helper.h"
+#include "keyboard_layout.h"
 
 // teletype
 #include "teletype.h"
@@ -179,7 +180,10 @@ bool line_editor_process_keys(line_editor_t *le, uint8_t k, uint8_t m,
     }
     else if (no_mod(m) || mod_only_shift(m)) {
         if (le->length < LINE_EDITOR_SIZE - 2) {  // room for another char & 0
-            uint8_t n = hid_to_ascii(k, m);
+            uint8_t n;
+            if (!keyboard_layout_char(get_keyboard_layout(), k,
+                                      mod_only_shift(m), &n))
+                n = hid_to_ascii(k, m);
             if (n) {
                 for (size_t x = LINE_EDITOR_SIZE - 1; x > le->cursor; x--) {
                     le->buffer[x] = le->buffer[x - 1];  // shuffle forwards

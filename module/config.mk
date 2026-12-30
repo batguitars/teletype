@@ -72,10 +72,13 @@ CSRCS = \
 	../module/pattern_mode.c   				\
 	../module/preset_r_mode.c   				\
 	../module/preset_w_mode.c   				\
+	../module/screensaver.c   				\
 	../module/usb_disk_mode.c   				\
 	../src/command.c					\
+	../src/device_config.c					\
 	../src/every.c					\
 	../src/helpers.c					\
+	../src/keyboard_layout.c				\
 	../src/drum_helpers.c					\
 	../src/match_token.c					\
 	../src/scanner.c					\

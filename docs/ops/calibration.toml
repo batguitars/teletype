@@ -7,6 +7,44 @@ Flip the screen, the inputs and the outputs. This op is useful if you want to mo
 The new state will be saved to flash. 
 """
 
+["DEVICE.KBD"]
+prototype = "DEVICE.KBD"
+prototype_set = "DEVICE.KBD x"
+short = "Get/set the keyboard layout, `0` = US, `1` = UK, default `0`"
+description = """
+Get or set the layout of the USB keyboard: `0` for US, or `1` for UK. The font
+doesn't include a pound sign, so on a UK keyboard `shift-3` types `#`.
+
+The new value is saved to flash if the op is run from live mode. If it's run from
+a script the value is only used until the module is powered off.
+"""
+
+["DEVICE.SAVER"]
+prototype = "DEVICE.SAVER"
+prototype_set = "DEVICE.SAVER x"
+short = "Get/set the screensaver, `0` = blank, `1` = text, `2` = stars, default `0`"
+description = """
+Get or set the screensaver: `0` for a blank screen, `1` for drifting text, or `2`
+for stars. Scripts and triggers keep running while the screensaver is on. The
+first key press only wakes the screen.
+
+The new value is saved to flash if the op is run from live mode. If it's run from
+a script the value is only used until the module is powered off.
+"""
+
+["DEVICE.SAVER.T"]
+prototype = "DEVICE.SAVER.T"
+prototype_set = "DEVICE.SAVER.T x"
+short = "Get/set the minutes before the screensaver starts, `0` = never, default `10`"
+description = """
+Get or set how many minutes without any activity before the screensaver starts,
+up to `240`. Use `0` to never start it. Key presses, the front button, turning
+the `PARAM` knob, and the grid (when in grid control mode) count as activity.
+
+The new value is saved to flash if the op is run from live mode. If it's run from
+a script the value is only used until the module is powered off.
+"""
+
 ["IN.CAL.MIN"]
 prototype = "IN.CAL.MIN"
 short = "Reads the input CV and assigns the voltage to the zero point"

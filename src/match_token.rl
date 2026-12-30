@@ -182,6 +182,9 @@
         "MUTE"        => { MATCH_OP(E_OP_MUTE); };
         "STATE"       => { MATCH_OP(E_OP_STATE); };
         "DEVICE.FLIP" => { MATCH_OP(E_OP_DEVICE_FLIP); };
+        "DEVICE.KBD"  => { MATCH_OP(E_OP_DEVICE_KBD); };
+        "DEVICE.SAVER" => { MATCH_OP(E_OP_DEVICE_SAVER); };
+        "DEVICE.SAVER.T" => { MATCH_OP(E_OP_DEVICE_SAVER_T); };
         "LIVE.OFF"    => { MATCH_OP(E_OP_LIVE_OFF); };
         "LIVE.O"      => { MATCH_OP(E_OP_LIVE_O); };
         "LIVE.DASH"   => { MATCH_OP(E_OP_LIVE_DASH); };

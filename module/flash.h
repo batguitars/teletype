@@ -3,6 +3,7 @@
 
 #include <stdint.h>
 
+#include "device_config.h"
 #include "globals.h"
 #include "line_editor.h"
 #include "teletype.h"

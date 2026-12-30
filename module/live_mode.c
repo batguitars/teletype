@@ -7,6 +7,7 @@
 #include "gitversion.h"
 #include "globals.h"
 #include "keyboard_helper.h"
+#include "keyboard_layout.h"
 #include "line_editor.h"
 
 // teletype
@@ -552,9 +553,9 @@ void process_live_keys(uint8_t k, uint8_t m, bool is_held_key, bool is_release,
         dirty |= D_GRID;
     }
     // A-<\>: toggle control view
-    else if (match_alt(m, k, HID_BACKSLASH) ||
-             (sub_mode == SUB_MODE_FULLGRID &&
-              match_no_mod(m, k, HID_BACKSLASH))) {
+    else if (keyboard_layout_is_backslash(get_keyboard_layout(), k) &&
+             (mod_only_alt(m) ||
+              (sub_mode == SUB_MODE_FULLGRID && no_mod(m)))) {
         grid_show_controls = !grid_show_controls;
         dirty |= D_GRID;
     }

@@ -71,6 +71,10 @@ static void op_STATE_get(const void *data, scene_state_t *ss, exec_state_t *es,
                          command_state_t *cs);
 static void op_DEVICE_FLIP_get(const void *data, scene_state_t *ss,
                                exec_state_t *es, command_state_t *cs);
+static void op_DEVICE_setting_get(const void *data, scene_state_t *ss,
+                                  exec_state_t *es, command_state_t *cs);
+static void op_DEVICE_setting_set(const void *data, scene_state_t *ss,
+                                  exec_state_t *es, command_state_t *cs);
 static void op_LIVE_OFF_get(const void *data, scene_state_t *ss,
                             exec_state_t *es, command_state_t *cs);
 static void op_LIVE_DASH_get(const void *data, scene_state_t *ss,
@@ -113,6 +117,15 @@ const tele_op_t op_PARAM_CAL_MIN = MAKE_GET_OP (PARAM.CAL.MIN, op_PARAM_CAL_MIN_
 const tele_op_t op_PARAM_CAL_MAX = MAKE_GET_OP (PARAM.CAL.MAX, op_PARAM_CAL_MAX_set, 0, true);
 const tele_op_t op_PARAM_CAL_RESET  = MAKE_GET_OP (PARAM.CAL.RESET, op_PARAM_CAL_RESET_set, 0, false);
 const tele_op_t op_DEVICE_FLIP   = MAKE_GET_OP (DEVICE.FLIP, op_DEVICE_FLIP_get, 0, false);
+#define MAKE_DEVICE_SETTING_OP(n, v)                                        \
+    {                                                                       \
+        .name = #n, .get = op_DEVICE_setting_get,                           \
+        .set = op_DEVICE_setting_set, .params = 0, .returns = true,         \
+        .data = (void *)v                                                   \
+    }
+const tele_op_t op_DEVICE_KBD = MAKE_DEVICE_SETTING_OP(DEVICE.KBD, DEVICE_KEYBOARD);
+const tele_op_t op_DEVICE_SAVER = MAKE_DEVICE_SETTING_OP(DEVICE.SAVER, DEVICE_SAVER);
+const tele_op_t op_DEVICE_SAVER_T = MAKE_DEVICE_SETTING_OP(DEVICE.SAVER.T, DEVICE_SAVER_MINUTES);
 const tele_op_t op_LIVE_OFF      = MAKE_GET_OP (LIVE.OFF, op_LIVE_OFF_get, 0, false);
 const tele_op_t op_LIVE_O        = MAKE_ALIAS_OP (LIVE.O, op_LIVE_OFF_get, NULL, 0, false);
 const tele_op_t op_LIVE_DASH     = MAKE_GET_OP (LIVE.DASH, op_LIVE_DASH_get, 1, false);
@@ -562,6 +575,20 @@ static void op_DEVICE_FLIP_get(const void *NOTUSED(data),
                                scene_state_t *NOTUSED(ss),
                                exec_state_t *NOTUSED(es), command_state_t *cs) {
     device_flip();
+}
+
+static void op_DEVICE_setting_get(const void *data, scene_state_t *NOTUSED(ss),
+                                  exec_state_t *NOTUSED(es),
+                                  command_state_t *cs) {
+    cs_push(cs, device_setting_get((device_setting_t)(intptr_t)data));
+}
+
+static void op_DEVICE_setting_set(const void *data, scene_state_t *NOTUSED(ss),
+                                  exec_state_t *es, command_state_t *cs) {
+    int16_t value = cs_pop(cs);
+    // don't let scripts wear out the flash
+    bool save = es_variables(es)->script_number == LIVE_SCRIPT;
+    device_setting_set((device_setting_t)(intptr_t)data, value, save);
 }
 
 static void op_LIVE_OFF_get(const void *NOTUSED(data),

@@ -98,6 +98,11 @@ void tele_vars_updated() {}
 
 void device_flip() {}
 
+int16_t device_setting_get(device_setting_t setting) {
+    return 0;
+}
+void device_setting_set(device_setting_t setting, int16_t value, bool save) {}
+
 void set_live_submode(uint8_t submode) {
     printf("SET_LIVE_SUBMODE submode:%" PRIu8, submode);
     printf("\n");

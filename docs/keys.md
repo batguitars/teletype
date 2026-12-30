@@ -3,7 +3,7 @@
 
 ## Global key bindings
 
-These bindings work everywhere.
+These bindings work everywhere. For a UK keyboard run `DEVICE.KBD 1` in live mode.
 
 | `Key`                                | Action                                         |
 |--------------------------------------|------------------------------------------------|

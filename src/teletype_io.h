@@ -4,6 +4,8 @@
 #include <stdbool.h>
 #include <stdint.h>
 
+#include "device_config.h"
+
 #define SUB_MODE_OFF 0
 #define SUB_MODE_VARS 1
 #define SUB_MODE_GRID 2
@@ -65,6 +67,10 @@ extern void grid_key_press(uint8_t x, uint8_t y, uint8_t z);
 
 // manage device config
 extern void device_flip(void);
+extern int16_t device_setting_get(device_setting_t setting);
+// save: also write to flash, otherwise the value is lost at power off
+extern void device_setting_set(device_setting_t setting, int16_t value,
+                               bool save);
 
 // live screen / dashboard
 extern void set_live_submode(uint8_t submode);

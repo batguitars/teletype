@@ -36,6 +36,7 @@
 // this
 #include "chaos.h"
 #include "conf_board.h"
+#include "device_config.h"
 #include "edit_mode.h"
 #include "flash.h"
 #include "globals.h"
@@ -46,6 +47,7 @@
 #include "pattern_mode.h"
 #include "preset_r_mode.h"
 #include "preset_w_mode.h"
+#include "screensaver.h"
 #include "teletype.h"
 #include "teletype_io.h"
 #include "usb_disk_mode.h"
@@ -71,7 +73,9 @@ void tele_profile_delay(uint8_t d) {
 
 #define RATE_CLOCK 10
 #define RATE_CV 6
-#define SS_TIMEOUT 90 /* minutes */ * 60 * 100
+#define SS_TICKS_PER_MINUTE (60 * 1000 / RATE_CLOCK)
+// how far the knob needs to move to count as activity, ignores ADC noise
+#define SS_KNOB_THRESHOLD 64
 
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -95,10 +99,12 @@ uint8_t copy_buffer_len = 0;
 ////////////////////////////////////////////////////////////////////////////////
 // locals
 
-static device_config_t device_config;
+static device_config_t device_config;  // in use
+static device_config_t saved_config;   // in flash
 static tele_mode_t mode = M_LIVE;
 static tele_mode_t last_mode = M_LIVE;
-static uint32_t ss_counter = 0;
+static uint32_t ss_counter = 0;  // ticks since last activity
+static bool ss_active = false;
 static u8 grid_connected = 0;
 static u8 grid_control_mode = 0;
 static u8 midi_clock_counter = 0;
@@ -187,7 +193,7 @@ void timers_unset_monome(void);
 // other
 static void render_init(void);
 static void exit_screensaver(void);
-static void update_device_config(u8 refresh);
+static void save_device_config(void);
 
 void initialize_module(void);
 
@@ -364,7 +370,7 @@ void midiScriptTimer_callback(void* obj) {
 void handler_None(int32_t data) {}
 
 void handler_Front(int32_t data) {
-    if (ss_counter >= SS_TIMEOUT) {
+    if (ss_active) {
         exit_screensaver();
         return;
     }
@@ -402,17 +408,20 @@ void handler_PollADC(int32_t data) {
 #ifdef TELETYPE_PROFILE
     profile_update(&prof_ADC);
 #endif
-    static int16_t last_knob = 0;
+    static int16_t last_active_knob = 0;
 
     adc_convert(&adc);
 
     ss_set_in(&scene_state, adc[0] << 2);
 
-    if (ss_counter >= SS_TIMEOUT && (adc[1] >> 8 != last_knob >> 8)) {
-        exit_screensaver();
-        return;
+    if (abs((int16_t)adc[1] - last_active_knob) > SS_KNOB_THRESHOLD) {
+        last_active_knob = adc[1];
+        if (ss_active) {
+            exit_screensaver();
+            return;
+        }
+        ss_counter = 0;
     }
-    last_knob = adc[1];
 
     if (mode == M_PATTERN) {
         process_pattern_knob(adc[1], mod_key);
@@ -486,6 +495,10 @@ void handler_HidTimer(int32_t data) {
 }
 
 void handler_MscConnect(int32_t data) {
+    // the USB menu uses the screen, and the main handlers redraw it afterwards
+    ss_active = false;
+    ss_counter = 0;
+
     // disable event handlers while doing USB write
     assign_msc_event_handlers();
 
@@ -532,8 +545,9 @@ void handler_ScreenRefresh(int32_t data) {
     for (size_t i = 0; i < 8; i++)
         if (screen_dirty & (1 << i)) {
             grid = 1;
-            if (ss_counter < SS_TIMEOUT) region_draw(&line[i]);
+            if (!ss_active) region_draw(&line[i]);
         }
+    if (ss_active) screensaver_step();
     if (grid_control_mode && grid) scene_state.grid.grid_dirty = 1;
 
 #ifdef TELETYPE_PROFILE
@@ -544,13 +558,11 @@ void handler_ScreenRefresh(int32_t data) {
 void handler_EventTimer(int32_t data) {
     tele_tick(&scene_state, RATE_CLOCK);
 
-    if (ss_counter < SS_TIMEOUT) {
+    if (!ss_active && device_config.saver_minutes) {
         ss_counter++;
-        if (ss_counter == SS_TIMEOUT) {
-            u8 empty = 0;
-            for (int i = 0; i < 64; i++)
-                for (int j = 0; j < 64; j++)
-                    screen_draw_region(i << 1, j, 2, 1, &empty);
+        if (ss_counter >= device_config.saver_minutes * SS_TICKS_PER_MINUTE) {
+            ss_active = true;
+            screensaver_start(device_config.saver);
         }
     }
 }
@@ -604,7 +616,7 @@ static void handler_MonomeRefresh(s32 data) {
 }
 
 static void handler_MonomeGridKey(s32 data) {
-    if (grid_control_mode && ss_counter >= SS_TIMEOUT) {
+    if (grid_control_mode && ss_active) {
         exit_screensaver();
         return;
     }
@@ -818,8 +830,9 @@ void clear_delays_and_slews(scene_state_t* ss) {
 void process_keypress(uint8_t key, uint8_t mod_key, bool is_held_key,
                       bool is_release) {
     // reset inactivity counter
-    if (ss_counter >= SS_TIMEOUT) {
+    if (ss_active) {
         exit_screensaver();
+        hold_key = 0;  // don't let the key that woke the screen repeat
         return;
     }
     ss_counter = 0;
@@ -973,13 +986,18 @@ void render_init(void) {
 
 void exit_screensaver(void) {
     ss_counter = 0;
-    set_mode(mode);
+    ss_active = false;
+
+    // The lines have been kept up to date while the screensaver was running, so
+    // they only need to be drawn. Don't use set_mode as it loses any edits.
+    for (size_t i = 0; i < 8; i++) {
+        line[i].dirty = 1;
+        region_draw(&line[i]);
+    }
 }
 
-void update_device_config(u8 refresh) {
-    screen_set_direction(device_config.flip);
-    if (refresh) set_mode(mode);
-    flash_update_device_config(&device_config);
+void save_device_config(void) {
+    flash_update_device_config(&saved_config);
 }
 
 static void setup_midi(void) {
@@ -1171,7 +1189,13 @@ void grid_key_press(uint8_t x, uint8_t y, uint8_t z) {
 
 void device_flip() {
     device_config.flip = !device_config.flip;
-    update_device_config(1);
+    screen_set_direction(device_config.flip);
+    set_mode(mode);
+    if (ss_active) screensaver_start(device_config.saver);
+
+    // other settings may have been changed by a script, don't save those
+    saved_config.flip = device_config.flip;
+    save_device_config();
 
     for (int i = 0; i < 4; i++) {
         // trigger a CV update if one is not imminent
@@ -1179,6 +1203,24 @@ void device_flip() {
         // update TR state
         tele_tr(i, scene_state.variables.tr[i]);
     }
+}
+
+int16_t device_setting_get(device_setting_t setting) {
+    return device_config_get(&device_config, setting);
+}
+
+void device_setting_set(device_setting_t setting, int16_t value, bool save) {
+    bool changed = device_config_set(&device_config, setting, value);
+    if (changed && setting == DEVICE_SAVER && ss_active)
+        screensaver_start(device_config.saver);
+
+    if (save && device_config_set(&saved_config, setting, value))
+        save_device_config();
+}
+
+// defined in globals.h
+uint8_t get_keyboard_layout() {
+    return device_config.keyboard;
 }
 
 void reset_midi_counter() {
@@ -1249,8 +1291,10 @@ void initialize_module(void) {
     flash_prepare();
 
     // load device config
-    flash_get_device_config(&device_config);
-    update_device_config(0);
+    flash_get_device_config(&saved_config);
+    device_config_sanitise(&saved_config);
+    device_config = saved_config;
+    screen_set_direction(device_config.flip);
 
     // load calibration data from flash
     flash_get_cal(&scene_state.cal);

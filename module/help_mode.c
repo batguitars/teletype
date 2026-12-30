@@ -93,7 +93,7 @@ const char* help1[HELP1_LENGTH] = { "1/17 HELP",
                                     "ALT-L,S,E|JUMP",
                                     "SHIFT-2|SHOW/HIDE TURTLE" };
 
-#define HELP2_LENGTH 25
+#define HELP2_LENGTH 34
 const char* help2[HELP2_LENGTH] = { "2/17 VARIABLES",
                                     " ",
                                     "X, Y, Z|GENERAL PURPOSE",
@@ -118,7 +118,16 @@ const char* help2[HELP2_LENGTH] = { "2/17 VARIABLES",
                                     "LIVE.DASH X",
                                     "    SHOW DASHBOARD SCREEN",
                                     "PRINT X",
-                                    "    GET/PRINT VALUE" };
+                                    "    GET/PRINT VALUE",
+                                    " ",
+                                    "// DEVICE SETTINGS",
+                                    "DEVICE.KBD X",
+                                    "    KEYBOARD, 0 US, 1 UK",
+                                    "DEVICE.SAVER X",
+                                    "    SCREENSAVER, 0 BLANK,",
+                                    "    1 TEXT, 2 STARS",
+                                    "DEVICE.SAVER.T X",
+                                    "    MINUTES, 0 NEVER" };
 
 #define HELP3_LENGTH 78
 const char* help3[HELP3_LENGTH] = { "3/17 PARAMETERS",
