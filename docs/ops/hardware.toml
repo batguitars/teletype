@@ -139,6 +139,19 @@ prototype = "LIVE.VARS"
 aliases = ["LIVE.V"]
 short = "Show variables in live mode"
 
+["LIVE.CAL"]
+prototype = "LIVE.CAL"
+short = "Show calibration values in live mode"
+description = """
+Show the calibration of the `IN` jack, the `PARAM` knob and the CV outputs. Use
+`LIVE.OFF` to return to the default screen.
+
+`IN` and `PARAM` are shown as the raw minimum and maximum values. CV outputs are
+shown as the `CV.CAL` command needed to enter the same calibration again, or as
+`-` if the output hasn't been calibrated. Calibration is lost when the firmware
+is updated, so make a note of these first. Fader calibration isn't shown.
+"""
+
 ["LIVE.GRID"]
 prototype = "LIVE.GRID"
 aliases = ["LIVE.G"]

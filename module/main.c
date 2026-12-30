@@ -1181,6 +1181,12 @@ void tele_vars_updated() {
 
 void tele_save_calibration() {
     flash_update_cal(&scene_state.cal);
+    set_cal_updated();
+}
+
+// defined in globals.h
+const scale_t* get_cv_cal(uint8_t i) {
+    return &scene_state.cal.cv_scale[device_config.flip ? 3 - i : i];
 }
 
 void grid_key_press(uint8_t x, uint8_t y, uint8_t z) {

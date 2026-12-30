@@ -55,6 +55,7 @@ static const uint8_t D_ACTIVITY = 1 << 2;
 static const uint8_t D_VARS = 1 << 3;
 static const uint8_t D_GRID = 1 << 4;
 static const uint8_t D_DASH = 1 << 5;
+static const uint8_t D_CAL = 1 << 6;
 static const uint8_t D_ALL = 0xFF;
 static uint8_t dirty;
 
@@ -258,6 +259,10 @@ void set_dash_updated() {
     parse_dash_coordinates();
     dash_line_updated = -1;
     dirty |= D_DASH;
+}
+
+void set_cal_updated() {
+    if (sub_mode == SUB_MODE_CAL) dirty |= D_CAL;
 }
 
 void set_grid_updated() {
@@ -656,6 +661,37 @@ void refresh_dashboard(uint8_t force_refresh) {
     dash_line_updated = 0;
 }
 
+static void draw_cal_line(uint8_t line_no, const char *label, bool is_set,
+                          int16_t a, int16_t b) {
+    char s[32];
+    strcpy(s, label);
+    if (is_set) {
+        itoa(a, s + strlen(s), 10);
+        strcat(s, " ");
+        itoa(b, s + strlen(s), 10);
+    }
+    else
+        strcat(s, "-");
+
+    region_fill(&line[line_no], 0);
+    font_string_region_clip(&line[line_no], s, 0, 0, 0xf, 0);
+}
+
+static void refresh_cal(void) {
+    const cal_data_t *cal = &scene_state.cal;
+    draw_cal_line(0, "IN ", true, cal->i_min, cal->i_max);
+    draw_cal_line(1, "PARAM ", true, cal->p_min, cal->p_max);
+
+    // show these as the command needed to enter them again
+    char label[] = "CV.CAL 1 ";
+    for (uint8_t i = 0; i < 4; i++) {
+        int16_t mv1v = 0, mv3v = 0;
+        bool is_set = cv_cal_get_mv(get_cv_cal(i), &mv1v, &mv3v);
+        label[7] = '1' + i;
+        draw_cal_line(i + 2, label, is_set, mv1v, mv3v);
+    }
+}
+
 void refresh_activities() {
     // slew icon
     uint8_t slew_fg = activity & A_SLEW ? 15 : 1;
@@ -845,6 +881,14 @@ uint8_t screen_refresh_live() {
             }
             refresh_dashboard(dirty & D_ALL);
             dirty &= ~D_DASH;
+            screen_dirty |= 0x3F;
+        }
+    }
+
+    else if (sub_mode == SUB_MODE_CAL) {
+        if (dirty & D_CAL) {
+            refresh_cal();
+            dirty = D_ACTIVITY;
             screen_dirty |= 0x3F;
         }
     }

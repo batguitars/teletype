@@ -5,6 +5,7 @@
 - **FIX**: fix risk of crash/corruption in help mode reverse search
 - **NEW**: UK keyboard layout: `DEVICE.KBD`
 - **NEW**: screensaver styles and timeout: `DEVICE.SAVER`, `DEVICE.SAVER.T`
+- **NEW**: show calibration values in live mode: `LIVE.CAL`
 - **IMP**: screensaver now starts after 10 minutes by default (was 90)
 - **FIX**: waking from the screensaver no longer loses unsaved edits
 - **FIX**: turning the `PARAM` knob now delays the screensaver

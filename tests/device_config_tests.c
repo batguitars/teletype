@@ -4,10 +4,13 @@
 
 #include "device_config.h"
 #include "greatest/greatest.h"
+#include "ops/op.h"
+#include "scale.h"
 #include "teletype.h"
 #include "teletype_io.h"
 
 extern bool device_setting_saved;  // main.c
+extern scale_t last_cv_cal;        // main.c
 
 TEST defaults() {
     device_config_t config;
@@ -87,7 +90,33 @@ TEST ops_only_save_from_live() {
     PASS();
 }
 
+// the measurements given to CV.CAL can be recovered from the calibration
+TEST cv_cal_round_trip() {
+    int16_t mv1v, mv3v;
+    cal_data_t cal;
+    init_cal_data(&cal);
+    ASSERT_FALSE(cv_cal_get_mv(&cal.cv_scale[0], &mv1v, &mv3v));
+
+    scene_state_t ss;
+    ss_init(&ss);
+    for (int a = 800; a <= 1200; a += 7) {
+        for (int b = 2700; b <= 3300; b++) {
+            command_state_t cs;
+            cs_init(&cs);
+            cs_push(&cs, b);
+            cs_push(&cs, a);
+            cs_push(&cs, 1);
+            tele_ops[E_OP_CV_CAL]->get(NULL, &ss, NULL, &cs);
+            ASSERT(cv_cal_get_mv(&last_cv_cal, &mv1v, &mv3v));
+            ASSERT_EQ(mv1v, a);
+            ASSERT_EQ(mv3v, b);
+        }
+    }
+    PASS();
+}
+
 SUITE(device_config_suite) {
+    RUN_TEST(cv_cal_round_trip);
     RUN_TEST(defaults);
     RUN_TEST(sanitise);
     RUN_TEST(set);

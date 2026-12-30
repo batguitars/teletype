@@ -39,6 +39,7 @@ extern const tele_op_t op_LIVE_DASH;
 extern const tele_op_t op_LIVE_D;
 extern const tele_op_t op_LIVE_GRID;
 extern const tele_op_t op_LIVE_G;
+extern const tele_op_t op_LIVE_CAL;
 extern const tele_op_t op_LIVE_VARS;
 extern const tele_op_t op_LIVE_V;
 extern const tele_op_t op_PRINT;

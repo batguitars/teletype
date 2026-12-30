@@ -163,6 +163,7 @@ typedef enum {
     E_OP_LIVE_D,
     E_OP_LIVE_GRID,
     E_OP_LIVE_G,
+    E_OP_LIVE_CAL,
     E_OP_LIVE_VARS,
     E_OP_LIVE_V,
     E_OP_PRINT,

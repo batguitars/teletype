@@ -34,6 +34,9 @@ typedef enum {
 // the current keyboard_layout_t
 uint8_t get_keyboard_layout(void);
 
+// calibration for CV output i, numbered as it is for the CV op
+const scale_t *get_cv_cal(uint8_t i);
+
 void set_mode(tele_mode_t mode);
 void set_last_mode(void);
 void clear_delays_and_slews(scene_state_t *ss);

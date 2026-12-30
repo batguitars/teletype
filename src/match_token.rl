@@ -191,6 +191,7 @@
         "LIVE.D"      => { MATCH_OP(E_OP_LIVE_D); };
         "LIVE.GRID"   => { MATCH_OP(E_OP_LIVE_GRID); };
         "LIVE.G"      => { MATCH_OP(E_OP_LIVE_G); };
+        "LIVE.CAL"    => { MATCH_OP(E_OP_LIVE_CAL); };
         "LIVE.VARS"   => { MATCH_OP(E_OP_LIVE_VARS); };
         "LIVE.V"      => { MATCH_OP(E_OP_LIVE_V); };
         "PRINT"       => { MATCH_OP(E_OP_PRINT); };

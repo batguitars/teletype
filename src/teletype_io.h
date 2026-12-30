@@ -11,6 +11,7 @@
 #define SUB_MODE_GRID 2
 #define SUB_MODE_FULLGRID 3
 #define SUB_MODE_DASH 4
+#define SUB_MODE_CAL 5
 
 // These functions are for interacting with the teletype hardware, each target
 // must provide it's own implementation

@@ -93,7 +93,7 @@ const char* help1[HELP1_LENGTH] = { "1/17 HELP",
                                     "ALT-L,S,E|JUMP",
                                     "SHIFT-2|SHOW/HIDE TURTLE" };
 
-#define HELP2_LENGTH 34
+#define HELP2_LENGTH 36
 const char* help2[HELP2_LENGTH] = { "2/17 VARIABLES",
                                     " ",
                                     "X, Y, Z|GENERAL PURPOSE",
@@ -115,6 +115,8 @@ const char* help2[HELP2_LENGTH] = { "2/17 VARIABLES",
                                     "    SHOW VARIABLES",
                                     "LIVE.GRID",
                                     "    SHOW GRID VISUALIZER",
+                                    "LIVE.CAL",
+                                    "    SHOW CALIBRATION",
                                     "LIVE.DASH X",
                                     "    SHOW DASHBOARD SCREEN",
                                     "PRINT X",

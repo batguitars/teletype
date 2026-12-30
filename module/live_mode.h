@@ -13,6 +13,7 @@ void set_live_mode(void);
 void set_grid_updated(void);
 void set_vars_updated(void);
 void set_dash_updated(void);
+void set_cal_updated(void);
 void set_mutes_updated(void);
 void history_next(void);
 void history_prev(void);

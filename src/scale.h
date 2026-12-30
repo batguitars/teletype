@@ -1,6 +1,7 @@
 #ifndef SCALE_H
 #define SCALE_H
 
+#include <stdbool.h>
 #include <stdint.h>
 
 #define SCALE_T int16_t
@@ -22,6 +23,10 @@ typedef struct {
 } cal_data_t;
 
 void init_cal_data(cal_data_t* data);
+
+// Work out the 1V and 3V measurements (in mV) that were given to CV.CAL.
+// Returns false if the output hasn't been calibrated.
+bool cv_cal_get_mv(const scale_t* cal, int16_t* mv1v, int16_t* mv3v);
 
 typedef struct {
     SCALE_T out_min;

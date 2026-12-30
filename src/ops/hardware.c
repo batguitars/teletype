@@ -81,6 +81,8 @@ static void op_LIVE_DASH_get(const void *data, scene_state_t *ss,
                              exec_state_t *es, command_state_t *cs);
 static void op_LIVE_GRID_get(const void *data, scene_state_t *ss,
                              exec_state_t *es, command_state_t *cs);
+static void op_LIVE_CAL_get(const void *data, scene_state_t *ss,
+                            exec_state_t *es, command_state_t *cs);
 static void op_LIVE_VARS_get(const void *data, scene_state_t *ss,
                              exec_state_t *es, command_state_t *cs);
 static void op_PRINT_get(const void *data, scene_state_t *ss, exec_state_t *es,
@@ -132,6 +134,7 @@ const tele_op_t op_LIVE_DASH     = MAKE_GET_OP (LIVE.DASH, op_LIVE_DASH_get, 1, 
 const tele_op_t op_LIVE_D        = MAKE_ALIAS_OP (LIVE.D, op_LIVE_DASH_get, NULL, 1, false);
 const tele_op_t op_LIVE_GRID     = MAKE_GET_OP (LIVE.GRID, op_LIVE_GRID_get, 0, false);
 const tele_op_t op_LIVE_G        = MAKE_ALIAS_OP (LIVE.G, op_LIVE_GRID_get, NULL, 0, false);
+const tele_op_t op_LIVE_CAL      = MAKE_GET_OP (LIVE.CAL, op_LIVE_CAL_get, 0, false);
 const tele_op_t op_LIVE_VARS     = MAKE_GET_OP (LIVE.VARS, op_LIVE_VARS_get, 0, false);
 const tele_op_t op_LIVE_V        = MAKE_ALIAS_OP (LIVE.V, op_LIVE_VARS_get, NULL, 0, false);
 const tele_op_t op_PRINT         = MAKE_GET_SET_OP (PRINT, op_PRINT_get, op_PRINT_set, 1, true);
@@ -607,6 +610,13 @@ static void op_LIVE_GRID_get(const void *NOTUSED(data),
                              scene_state_t *NOTUSED(ss),
                              exec_state_t *NOTUSED(es), command_state_t *cs) {
     set_live_submode(SUB_MODE_GRID);
+}
+
+static void op_LIVE_CAL_get(const void *NOTUSED(data),
+                            scene_state_t *NOTUSED(ss),
+                            exec_state_t *NOTUSED(es),
+                            command_state_t *NOTUSED(cs)) {
+    set_live_submode(SUB_MODE_CAL);
 }
 
 static void op_LIVE_VARS_get(const void *NOTUSED(data),
