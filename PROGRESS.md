@@ -12,8 +12,8 @@ Last updated: 2026-12-30. Branch `screensaver-uk-keyboard`, pushed to
 
 - All 67 tests pass; the simulator and firmware build without errors.
 - `dd8f22d` was flashed to a module on 2026-12-30. The flash read back correctly
-  and the module starts up showing `DD8F22D`. **The new features haven't been
-  tested on it yet.**
+  and the module starts up showing `DD8F22D`. The user
+  tested it on the module and reported that everything works.
 - **Only 88 bytes of program flash are free.** Even a small fix may not fit
   without freeing space first.
 
@@ -111,16 +111,16 @@ is the 17 pages of help text, which hasn't been measured.
   pauses interrupts and could affect trigger timing.
 - **`LIVE.CAL` is a live screen**, not a set of ops, so everything shows at once.
 
-## Next: check on the module
+## Checked on the module (2026-12-30)
 
-- [ ] UK keys: `"` `@` `#` `~` `\` `|`, and `alt-\` for grid controls
-- [ ] Settings survive a power cycle
-- [ ] Each screensaver style, with `DEVICE.SAVER.T 1`
-- [ ] A half-typed line is still there after waking
-- [ ] The knob delays the screensaver and wakes the screen, and noise doesn't
-- [ ] No trigger timing wobble with a fast clock and the stars on
-- [ ] `LIVE.CAL` layout, and that its values match what was entered
-- [ ] Then decide whether to open a pull request, and whether to free up flash
+- [x] UK keys: `"` `@` `#` `~` `\` `|`, and `alt-\` for grid controls
+- [x] Settings survive a power cycle
+- [x] Each screensaver style, with `DEVICE.SAVER.T 1`
+- [x] A half-typed line is still there after waking
+- [x] The knob delays the screensaver and wakes the screen, and noise doesn't
+- [x] No trigger timing wobble with a fast clock and the stars on
+- [x] `LIVE.CAL` layout, and that its values match what was entered
+- [ ] Decide whether to open a pull request, and whether to free up flash
 
 ## Building
 
