@@ -1,7 +1,8 @@
 # Progress
 
 Last updated: 2026-12-31. Branch `screensaver-uk-keyboard`, pushed to
-`batguitars/teletype`. No pull request opened.
+`batguitars/teletype`. No pull requests: the work stays on the
+fork.
 
 ## Status
 
@@ -122,7 +123,7 @@ is the 17 pages of help text, which hasn't been measured.
 - [x] The knob delays the screensaver and wakes the screen, and noise doesn't
 - [x] No trigger timing wobble with a fast clock and the stars on
 - [x] `LIVE.CAL` layout, and that its values match what was entered
-- [ ] Decide whether to open a pull request, and whether to free up flash
+- [ ] Decide whether to free up flash
 
 ## Release
 
