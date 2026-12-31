@@ -185,8 +185,8 @@ def validate_toml(ops):
 
 
 def get_tt_version():
-    tag = subprocess.check_output(["git", "describe", "--tags"]) \
-                    .decode("utf-8").split("-")[0]
+    tag = subprocess.check_output(["git", "describe", "--tags", "--abbrev=0"]) \
+                    .decode("utf-8").strip()
     hash = subprocess.check_output(["git", "describe",
                                     "--always", "--dirty"]) \
                      .decode("utf-8")[:-1].upper()
