@@ -1,6 +1,6 @@
 # Progress
 
-Last updated: 2026-12-30. Branch `screensaver-uk-keyboard`, pushed to
+Last updated: 2026-12-31. Branch `screensaver-uk-keyboard`, pushed to
 `batguitars/teletype`. No pull request opened.
 
 ## Status
@@ -9,11 +9,13 @@ Last updated: 2026-12-30. Branch `screensaver-uk-keyboard`, pushed to
 |---|---|
 | `50dcfd4` | UK keyboard, screensaver styles and timeout |
 | `dd8f22d` | `LIVE.CAL` calibration screen |
+| `7dc49eb` | Version text shows the full tag name |
 
 - All 67 tests pass; the simulator and firmware build without errors.
 - `dd8f22d` was flashed to a module on 2026-12-30. The flash read back correctly
   and the module starts up showing `DD8F22D`. The user
   tested it on the module and reported that everything works.
+- Released as `v5.0.1-uk` on 2026-12-31, see [Release](#release).
 - **Only 88 bytes of program flash are free.** Even a small fix may not fit
   without freeing space first.
 
@@ -122,6 +124,32 @@ is the 17 pages of help text, which hasn't been measured.
 - [x] `LIVE.CAL` layout, and that its values match what was entered
 - [ ] Decide whether to open a pull request, and whether to free up flash
 
+## Release
+
+[`v5.0.1-uk`](https://github.com/batguitars/teletype/releases/tag/v5.0.1-uk),
+published on the fork on 2026-12-31 as an unofficial build.
+
+- The tag points to `7be9c71`. The startup screen shows `v5.0.1-uk 7BE9C71`.
+- `teletype.zip` SHA-256:
+  `f43247c94043fa27cd5bade7399bf097a5f2c9d05cefb648291724cc0afd3c53`
+- The zip was replaced once on the same day: the first one showed
+  `v5.0.0 7BE9C71`. Only the version text and docs differ.
+- **This exact build hasn't been flashed.** Its firmware source is the same as the
+  tested `dd8f22d`, apart from the version text.
+- The full name was set by hand for this build. A build from the tag itself shows
+  `v5.0.1`, as the fix (`7dc49eb`) came after it. Later builds don't need this.
+
+For the next release:
+
+1. Tag the commit before building, so that the version text is right.
+2. Build the firmware and docs from clean copies of that commit. The docs need
+   `pandoc`, `latexmk`, `xelatex` and `utils/requirements.pip`. Unpacked copies of
+   these are in `~/.cache/teletype-release`.
+3. Zip `teletype.hex`, `flash.sh`, `update_firmware.command`, `teletype.pdf`,
+   `teletype.html`, `cheatsheet.pdf` and `cheatsheet-i2c.pdf`. `make release` looks
+   for `cheatsheet.pdf` in the wrong folder and leaves out the I2C one.
+4. Warn in the release notes that flashing erases scenes, settings and calibration.
+
 ## Building
 
 The AVR32 toolchain is in `~/avr32-tools`. It's x86-only, so it runs through QEMU
@@ -137,4 +165,4 @@ cd module && make -j2
 - Free flash is `0x4e000` minus the size of `module/teletype.bin`.
 - Format with `clang-format` 18. Version 23 ignores this repo's style
   for `.c` files.
-- The version text needs the upstream tags, which are now on the fork.
+- The version text is the latest tag plus the commit, so the tags must be fetched.
